@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.lingoscanai"
+    namespace = "com.lingoscan.ai"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.lingoscanai"
+        applicationId = "com.lingoscan.ai"
         minSdk = 30
         targetSdk = 35
     }

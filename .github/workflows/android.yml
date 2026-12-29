@@ -79,8 +79,29 @@ jobs:
           echo "Project found: $PROJECT_DIR"
 
       # GRADLE
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      
+      - name: Generate Gradle Wrapper
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          if [ ! -f gradlew ]; then
+            echo "Gradle Wrapper missing. Generating..."
+
+            gradle wrapper --gradle-version 8.9
+          fi
+
+          chmod +x gradlew
+
+          echo "Gradle Wrapper ready!"
+
+      - name: Build Android APK
+        shell: bash
+        run: |
+          cd "$PROJECT_DIR"
+
+          ./gradlew --no-daemon clean :app:assembleDebug
+
 
       # BUILD APK
       - name: Build Android APK

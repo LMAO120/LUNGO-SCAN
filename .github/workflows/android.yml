@@ -103,6 +103,21 @@ jobs:
           ./gradlew --no-daemon clean :app:assembleDebug
 
 
+        
+         
+      - name: Verify JVM Configuration
+        shell: bash
+        run: |
+          echo "Checking Java version..."
+          java -version
+
+          echo "Checking Gradle configuration..."
+          cd "$PROJECT_DIR"
+
+          ./gradlew --version
+
+
+
       # BUILD APK
       - name: Build Android APK
         shell: bash

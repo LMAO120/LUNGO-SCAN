@@ -21,40 +21,19 @@ jobs:
       - name: Checkout Source
         uses: actions/checkout@v4
 
-      # JAVA JDK 17
       - name: Setup Java JDK
         uses: actions/setup-java@v6.2.0
         with:
           distribution: temurin
           java-version: '17'
-          java-package: jdk
           cache: gradle
 
-      # ANDROID SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          cmdline-tools-version: '15859902'
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
 
-      # VERIFY SDK
-      - name: Verify Android SDK
-        shell: bash
-        run: |
-          echo "Checking Android SDK..."
-
-          echo "ANDROID_HOME=$ANDROID_HOME"
-
-          adb version
-          sdkmanager --version
-
-          sdkmanager --list_installed
-
-          echo "Android SDK ready!"
-
-      # LOCATE PROJECT
       - name: Locate Android Project
         shell: bash
         run: |
@@ -76,72 +55,37 @@ jobs:
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          echo "Project found: $PROJECT_DIR"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      # GRADLE
-      
       - name: Generate Gradle Wrapper
         shell: bash
         run: |
           cd "$PROJECT_DIR"
 
           if [ ! -f gradlew ]; then
-            echo "Gradle Wrapper missing. Generating..."
-
             gradle wrapper --gradle-version 8.9
           fi
 
           chmod +x gradlew
 
-          echo "Gradle Wrapper ready!"
-
-      - name: Build Android APK
-        shell: bash
+      - name: Verify Java
         run: |
-          cd "$PROJECT_DIR"
-
-          ./gradlew --no-daemon clean :app:assembleDebug
-
-
-        
-         
-      - name: Verify JVM Configuration
-        shell: bash
-        run: |
-          echo "Checking Java version..."
           java -version
 
-          echo "Checking Gradle configuration..."
-          cd "$PROJECT_DIR"
-
-          ./gradlew --version
-
-
-
-      # BUILD APK
       - name: Build Android APK
         shell: bash
         run: |
           cd "$PROJECT_DIR"
-
-          chmod +x gradlew
-
           ./gradlew --no-daemon clean :app:assembleDebug
 
-      # VERIFY APK
       - name: Verify APK
         shell: bash
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "::error::APK not found"
-            exit 1
-          fi
-
+          test -f "$APK" || exit 1
           ls -lh "$APK"
 
-      # UPLOAD ARTIFACT
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -151,10 +95,8 @@ jobs:
           retention-days: 14
           compression-level: 6
           overwrite: true
-          include-hidden-files: false
           archive: true
 
-  # DOWNLOAD ARTIFACT
   download:
     name: Download Android APK
     runs-on: ubuntu-latest
@@ -167,16 +109,9 @@ jobs:
           name: LingoScanAI-Android11-APK
           path: ./LingoScanAI-APK
           merge-multiple: true
-          skip-decompress: false
-          digest-mismatch: error
 
       - name: Verify Downloaded APK
-        shell: bash
         run: |
-          echo "Checking downloaded APK..."
-
-          ls -lh ./LingoScanAI-APK/
-
           test -f ./LingoScanAI-APK/app-debug.apk
-
+          ls -lh ./LingoScanAI-APK/
           echo "APK download successful!"

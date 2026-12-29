@@ -28,3 +28,4 @@ jobs:
           name: LingoScanAI-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+./gradlew build --scan

@@ -21,6 +21,7 @@ jobs:
       - name: Checkout Source
         uses: actions/checkout@v4
 
+      # JAVA JDK 17
       - name: Setup Java JDK
         uses: actions/setup-java@v6.2.0
         with:
@@ -33,18 +34,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools'
+          cmdline-tools-version: '15859902'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: Install Android SDK Packages
+      # VERIFY SDK
+      - name: Verify Android SDK
         shell: bash
         run: |
-          yes | sdkmanager --licenses
+          echo "Checking Android SDK..."
 
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+          adb version
+          sdkmanager --version
+
+          sdkmanager --list_installed
+
+          echo "Android SDK ready!"
 
       # LOCATE PROJECT
       - name: Locate Android Project
@@ -68,12 +76,14 @@ jobs:
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+          echo "Project found: $PROJECT_DIR"
+
       # GRADLE
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       # BUILD APK
-      - name: Build APK
+      - name: Build Android APK
         shell: bash
         run: |
           cd "$PROJECT_DIR"
@@ -89,7 +99,7 @@ jobs:
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -f "$APK" ]; then
-            echo "::error::APK file not found"
+            echo "::error::APK not found"
             exit 1
           fi
 
@@ -127,8 +137,10 @@ jobs:
       - name: Verify Downloaded APK
         shell: bash
         run: |
-          echo "Downloaded APK:"
+          echo "Checking downloaded APK..."
 
           ls -lh ./LingoScanAI-APK/
 
           test -f ./LingoScanAI-APK/app-debug.apk
+
+          echo "APK download successful!"

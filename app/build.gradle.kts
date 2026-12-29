@@ -6,6 +6,26 @@ plugins {
 }
 
 android {
+    namespace = "com.lingoscanai"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.lingoscanai"
+        minSdk = 30
+        targetSdk = 35
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+android {
     // Android SDK
     compileSdk = 35
 
